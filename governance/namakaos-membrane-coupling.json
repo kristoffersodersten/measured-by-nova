@@ -1,0 +1,41 @@
+{
+  "schema_version": "namaka.satellite_membrane_coupling.v1",
+  "satellite_id": "measured-by-nova",
+  "role": "deterministic_measurement_satellite",
+  "constitutional_parent": "kristoffersodersten/axiom-core",
+  "domain_binding": "domains/digital-reef.json",
+  "linear_issue": "SOD-1859",
+  "truthful_lifecycle": "validated",
+  "production_claimed": false,
+  "mandatory_couplings": {
+    "capability_broker": {
+      "endpoint": "http://127.0.0.1:18741/mcp",
+      "direct_mcp_or_rag_bypass": "forbidden"
+    },
+    "transport_membrane": {
+      "protocol": "namaka.membrane.novalink.v1",
+      "cal_need_signal_required": true,
+      "network_posture": "outbound_only_zero_inbound_ports"
+    },
+    "entitlement_boundary": {
+      "protocol": "namaka.payment_boundary.v1",
+      "payer_pii_ingress": "forbidden",
+      "supported_sla_tiers": [
+        "TIER_50",
+        "TIER_70",
+        "TIER_90"
+      ]
+    },
+    "perceptual_materialization": {
+      "contract": "namaka.golden_json.v1",
+      "validator_repo": "kristoffersodersten/NovaUI",
+      "materializer_repo": "kristoffersodersten/NovaMaterializationEngine",
+      "llm_in_materializer_path": "forbidden"
+    }
+  },
+  "negative_space_invariants": {
+    "telemetry_enabled": false,
+    "hidden_fallback_allowed": false,
+    "self_asserted_approval_allowed": false
+  }
+}
