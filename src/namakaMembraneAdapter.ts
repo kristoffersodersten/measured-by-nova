@@ -220,22 +220,24 @@ export class NamakaMembraneCouplingGate {
         403
       );
     }
-    if (
-      EMAIL_PATTERN.test(req.entitlementPayloadJson) ||
-      PROCESSOR_ID_PATTERN.test(req.entitlementPayloadJson)
-    ) {
-      throw new MembraneCouplingHaltError(
-        "MEMBRANE_PAYER_PII_REJECTED",
-        "Raw payer email or payment-processor identifier rejected before boundary crossing",
-        422
-      );
-    }
-
     const entInput = parseJsonRecord(
       req.entitlementPayloadJson,
       "MEMBRANE_ENTITLEMENT_MALFORMED",
       "entitlement payload"
     );
+    const decodedEntitlementJson = JSON.stringify(entInput);
+    if (
+      EMAIL_PATTERN.test(req.entitlementPayloadJson) ||
+      PROCESSOR_ID_PATTERN.test(req.entitlementPayloadJson) ||
+      EMAIL_PATTERN.test(decodedEntitlementJson) ||
+      PROCESSOR_ID_PATTERN.test(decodedEntitlementJson)
+    ) {
+      throw new MembraneCouplingHaltError(
+        "MEMBRANE_PAYER_PII_REJECTED",
+        "Raw or escaped payer email or payment-processor identifier rejected before boundary crossing",
+        422
+      );
+    }
     const entSchema = entInput["schema_version"];
     if (entSchema !== "namaka.payment_boundary.v1" && entSchema !== "namaka.payment_boundary.blind_rsa.v2") {
       throw new MembraneCouplingHaltError(
@@ -321,6 +323,14 @@ export class NamakaMembraneCouplingGate {
     const rawStripped = isRecord(scrubbedObj) ? scrubbedObj["strippedHeaderNames"] : undefined;
     if (!Array.isArray(rawStripped) || !rawStripped.every((item): item is string => typeof item === "string")) {
       throw new MembraneCouplingHaltError("MEMBRANE_SCRUB_MALFORMED", "Missing strippedHeaderNames list", 502);
+    }
+    const strippedLower = new Set(rawStripped.map((h) => h.toLowerCase()));
+    if (!strippedLower.has("x-forwarded-for") || !strippedLower.has("user-agent")) {
+      throw new MembraneCouplingHaltError(
+        "MEMBRANE_SCRUB_INCOMPLETE",
+        "NovaLink CAL scrub did not confirm removal of X-Forwarded-For and User-Agent",
+        502
+      );
     }
 
     const entRes = await this.transport.postJson(req.entitlementRedeemEndpoint, req.entitlementPayloadJson);

@@ -83,6 +83,11 @@ describe("NamakaMembraneCouplingGate", () => {
           res.end(JSON.stringify({ ok: true, decision: { permitted: true }, serverSeq: 1 }));
           return;
         }
+        if (req.url === "/v1/boundary/scrub-incomplete") {
+          res.writeHead(200);
+          res.end(JSON.stringify({ ok: true, scrubbed: { strippedHeaderNames: [] } }));
+          return;
+        }
         if (req.url === "/v1/boundary/scrub") {
           res.writeHead(200);
           res.end(
@@ -198,6 +203,20 @@ describe("NamakaMembraneCouplingGate", () => {
           }),
         })
       ).rejects.toThrow(/MEMBRANE_PAYER_PII_REJECTED/);
+
+      await expect(
+        gate.executeGovernedMembraneCall({
+          ...baseReq,
+          entitlementPayloadJson: "{\"schema_version\":\"namaka.payment_boundary.v1\",\"payer\":\"buyer\\u0040example.com\"}",
+        })
+      ).rejects.toThrow(/MEMBRANE_PAYER_PII_REJECTED/);
+
+      await expect(
+        gate.executeGovernedMembraneCall({
+          ...baseReq,
+          calScrubEndpoint: `${base}/v1/boundary/scrub-incomplete`,
+        })
+      ).rejects.toThrow(/MEMBRANE_SCRUB_INCOMPLETE/);
 
       await expect(
         gate.executeGovernedMembraneCall({
