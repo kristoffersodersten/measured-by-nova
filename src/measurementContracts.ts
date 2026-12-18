@@ -139,8 +139,8 @@ export type CarportProfileParameters = z.infer<typeof CarportProfileParametersSc
 
 export const ProfileInstanceSchema = z.discriminatedUnion("profile", [
   z.object({ id: IdSchema.default("profile-carport"), profile: z.literal("carport"), parameters: CarportProfileParametersSchema, confidence: ConfidenceSchema.default("high") }).strict(),
-  z.object({ id: IdSchema.default("profile-simple-shed"), profile: z.literal("simple-shed"), parameters: z.record(z.unknown()), confidence: ConfidenceSchema.default("medium") }).strict(),
-  z.object({ id: IdSchema.default("profile-generic-structure"), profile: z.literal("generic-structure"), parameters: z.record(z.unknown()), confidence: ConfidenceSchema.default("medium") }).strict()
+  z.object({ id: IdSchema.default("profile-simple-shed"), profile: z.literal("simple-shed"), parameters: z.record(z.string(), z.unknown()), confidence: ConfidenceSchema.default("medium") }).strict(),
+  z.object({ id: IdSchema.default("profile-generic-structure"), profile: z.literal("generic-structure"), parameters: z.record(z.string(), z.unknown()), confidence: ConfidenceSchema.default("medium") }).strict()
 ]);
 export type ProfileInstance = z.infer<typeof ProfileInstanceSchema>;
 
@@ -150,7 +150,7 @@ export const ParametricElementSchema = z.object({
   boundsMm: z.object({ x: MmSchema, y: MmSchema, z: MmSchema, width: PositiveMmSchema, depth: PositiveMmSchema, height: PositiveMmSchema }).strict(),
   confidence: ConfidenceSchema,
   source: z.enum(["profile", "dimension", "manual", "photo_reference"]).default("profile"),
-  metadata: z.record(z.unknown()).default({})
+  metadata: z.record(z.string(), z.unknown()).default({})
 }).strict();
 export type ParametricElement = z.infer<typeof ParametricElementSchema>;
 
@@ -219,9 +219,9 @@ export const MeasurementProjectSchema = z.object({
   assumptions: z.array(AssumptionSchema).default([]),
   profiles: z.array(ProfileInstanceSchema).default([]),
   validation: ValidationReportSchema.default({ ok: true, checks: [], warnings: [] }),
-  modelLock: ModelLockSchema.default({}),
+  modelLock: ModelLockSchema.prefault({}),
   viewRegistry: OrthographicViewRegistrySchema.optional(),
-  sourceOfTruthPolicy: SourceOfTruthPolicySchema.default({}),
+  sourceOfTruthPolicy: SourceOfTruthPolicySchema.prefault({}),
   artifacts: ArtifactIndexSchema.default({})
 }).strict();
 export type MeasurementProject = z.infer<typeof MeasurementProjectSchema>;
@@ -263,7 +263,7 @@ export const ExportProjectTemplateSchema = ToolEnvelopeSchema.extend({
   executionIntent: ExecutionIntentSchema,
   template: ExportTemplateSchema,
   outputDir: RelativePathSchema.optional(),
-  options: z.record(z.unknown()).default({})
+  options: z.record(z.string(), z.unknown()).default({})
 }).strict();
 
 export const UnsafeRunPythonSchema = z.object({

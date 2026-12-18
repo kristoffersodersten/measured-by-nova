@@ -1416,7 +1416,7 @@ function formatReasons(gate: QualityGateResult): string[] {
 function register<T extends z.ZodObject<z.ZodRawShape>>(server: McpServer, name: string, description: string, schema: T, handler: (input: z.infer<T>) => Promise<unknown> | object): void {
   server.tool(name, description, schema.shape, async (input) => {
     try {
-      const body = await handler(input);
+      const body = await handler(schema.parse(input));
       const text = JSON.stringify(body, null, 2);
       return { content: [{ type: "text" as const, text }], isError: isErrorBody(body) };
     } catch (error) {

@@ -53,7 +53,7 @@ const ManifestSchema = z.object({
     supportedTemplates: z.array(z.string())
   }).passthrough(),
   strategies: z.array(z.string()),
-  artifacts: z.record(z.string()),
+  artifacts: z.record(z.string(), z.string()),
   modelLock: z.object({ modelHash: z.string() }).passthrough(),
   layout: z.object({
     paper: z.object({ format: z.literal("A3"), orientation: z.literal("landscape"), widthMm: z.number(), heightMm: z.number() }),
@@ -404,7 +404,7 @@ describe("golden manifest integration", () => {
       message: "Export manifest model hash does not match the reviewed model lock."
     });
     const artifactIdentities = manifest.artifactIdentities as Record<string, unknown>;
-    expect(manifest.globalReferenceFrame.normalization).toMatchObject({
+    expect((manifest.globalReferenceFrame as { normalization: unknown }).normalization).toMatchObject({
       validationOnly: true,
       mutationApplied: false,
       applyObjectTransforms: { location: false, rotation: false, scale: false },
