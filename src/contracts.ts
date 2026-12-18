@@ -57,7 +57,7 @@ export const CreateModelSchema = z.object({
       target: Vector3Schema.default([0, 0, 0])
     })
     .strict()
-    .default({}),
+    .prefault({}),
   outputFile: RelativePathSchema.default("model.blend")
 }).strict();
 

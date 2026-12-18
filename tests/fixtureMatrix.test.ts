@@ -10,7 +10,7 @@ const FixtureMatrixSchema = z.object({
   cases: z.array(z.object({
     id: z.string(),
     projectPath: z.string(),
-    mutations: z.array(z.record(z.unknown())).default([]),
+    mutations: z.array(z.record(z.string(), z.unknown())).default([]),
     expected: z.object({
       ok: z.boolean(),
       reason: z.string()
